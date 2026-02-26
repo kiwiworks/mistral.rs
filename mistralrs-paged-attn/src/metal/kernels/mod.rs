@@ -50,6 +50,7 @@ impl<T> From<std::sync::PoisonError<T>> for MetalKernelError {
 type Pipelines = HashMap<(String, Option<ConstantValues>), ComputePipelineState>;
 
 static LIBRARY: OnceLock<Library> = OnceLock::new();
+static SHARED_KERNELS: OnceLock<Kernels> = OnceLock::new();
 
 #[derive(Debug)]
 pub struct Kernels {
@@ -66,6 +67,14 @@ impl Kernels {
     pub fn new() -> Self {
         let pipelines = RwLock::new(Pipelines::new());
         Self { pipelines }
+    }
+
+    /// Return a shared `Kernels` instance that persists for the process lifetime.
+    ///
+    /// This ensures Metal compute pipelines are compiled once and reused across
+    /// all paged-attention calls, avoiding expensive per-call shader recompilation.
+    pub fn shared() -> &'static Self {
+        SHARED_KERNELS.get_or_init(Self::new)
     }
 
     /// Load the library from precompiled metallib, falling back to runtime compilation if needed.

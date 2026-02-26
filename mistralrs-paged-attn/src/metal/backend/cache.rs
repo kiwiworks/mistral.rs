@@ -92,7 +92,7 @@ pub fn copy_blocks(
         kernels::call_copy_blocks(
             dev.device(),
             &encoder,
-            &kernels::Kernels::new(),
+            kernels::Kernels::shared(),
             key_cache.dtype(),
             key_storage.buffer(),
             key_offset * key_storage.dtype().size_in_bytes(),
